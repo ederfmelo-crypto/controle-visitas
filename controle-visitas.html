@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Visitas - Vendedores Externos</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .checkin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .visits-list {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .visits-list th, .visits-list td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .visits-list th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .visits-list tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-completed {
+            background-color: #e7f6e9;
+            color: #2e7d32;
+        }
+        
+        .status-pending {
+            background-color: #ffecb3;
+            color: #f57c00;
+        }
+        
+        .map-container {
+            height: 400px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .location-status {
+            margin-top: 8px;
+            font-size: 14px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+        
+        .success {
+            background-color: #e7f6e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .location-help {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff8e1;
+            border-radius: 4px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .location-help h4 {
+            margin-bottom: 8px;
+            color: #7d6608;
+        }
+        
+        .location-help ul {
+            padding-left: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .location-help li {
+            margin-bottom: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .checkin-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .visits-list {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Controle de Visitas</div>
+                <div class="user-info">
+                    <span>João Silva (Vendedor)</span>
+                    <button class="btn btn-danger">Sair</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-label">Visitas Hoje</div>
+                <div class="stat-value">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Visitas na Semana</div>
+                <div class="stat-value">12</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Taxa de Conclusão</div>
+                <div class="stat-value">75%</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">
+                Registrar Nova Visita
+                <button class="btn btn-warning" id="addClientBtn">+ Novo Cliente</button>
+            </h2>
+            <form id="checkinForm" class="checkin-form">
+                <div class="form-group">
+                    <label for="client">Cliente</label>
+                    <select id="client" required>
+                        <option value="">Selecione um cliente</option>
+                        <option value="1">Empresa ABC Ltda</option>
+                        <option value="2">Comércio XYZ</option>
+                        <option value="3">Loja 123</option>
+                        <option value="4">Supermercado Central</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="date">Data</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">Hora</label>
+                    <input type="time" id="time" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="purpose">Propósito da Visita</label>
+                    <select id="purpose" required>
+                        <option value="">Selecione o propósito</option>
+                        <option value="venda">Venda</option>
+                        <option value="entrega">Entrega</option>
+                        <option value="reuniao">Reunião</option>
+                        <option value="suporte">Suporte Técnico</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="observations">Observações</label>
+                    <textarea id="observations" rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Localização</label>
+                    <button type="button" class="btn btn-primary" id="getLocation">Capturar Localização</button>
+                    <div id="locationStatus" class="location-status info">Localização não capturada</div>
+                    <input type="hidden" id="latitude">
+                    <input type="hidden" id="longitude">
+                    
+                    <div class="location-help">
+                        <h4>Problemas com a localização?</h4>
+                        <ul>
+                            <li>Verifique se o GPS está ativado no seu dispositivo</li>
+                            <li>Certifique-se de que o navegador tem permissão para acessar sua localização</li>
+                            <li>Se estiver em ambiente interno, tente se aproximar de uma janela</li>
+                        </ul>
+                        <p><strong>Dica:</strong> No celular, ative os dados móveis para melhor precisão.</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">Registrar Check-in</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Visitas Recentes</h2>
+            <table class="visits-list">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Cliente</th>
+                        <th>Propósito</th>
+                        <th>Status</th>
+                        <th>Observações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>10/05/2023 14:30</td>
+                        <td>Empresa ABC Ltda</td>
+                        <td>Reunião</td>
+                        <td><span class="status-badge status-completed">Concluída</span></td>
+                        <td>Cliente interessado nos novos produtos</td>
+                    </tr>
+                    <tr>
+                        <td>10/05/2023 11:15</td>
+                        <td>Comércio XYZ</td>
+                        <td>Entrega</td>
+                        <td><span class="status-badge status-completed">Concluída</span></td>
+                        <td>Material entregue com sucesso</td>
+                    </tr>
+                    <tr>
+                        <td>10/05/2023 09:45</td>
+                        <td>Loja 123</td>
+                        <td>Venda</td>
+                        <td><span class="status-badge status-pending">Pendente</span></td>
+                        <td>Cliente solicitou proposta</td>
+                    </tr>
+                    <tr>
+                        <td>09/05/2023 16:20</td>
+                        <td>Supermercado Central</td>
+                        <td>Suporte</td>
+                        <td><span class="status-badge status-completed">Concluída</span></td>
+                        <td>Problema resolvido</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Rota de Visitas</h2>
+            <div class="map-container">
+                <!-- Mapa seria implementado com API como Google Maps ou Leaflet -->
+                <div style="width: 100%; height: 100%; background-color: #e9ecef; display: flex; align-items: center; justify-content: center;">
+                    Mapa seria exibido aqui
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal para adicionar novo cliente -->
+    <div id="clientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Novo Cliente</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="clientForm">
+                <div class="form-group">
+                    <label for="clientName">Nome do Cliente</label>
+                    <input type="text" id="clientName" required>
+                </div>
+                <div class="form-group">
+                    <label for="clientEmail">Email</label>
+                    <input type="email" id="clientEmail">
+                </div>
+                <div class="form-group">
+                    <label for="clientPhone">Telefone</label>
+                    <input type="tel" id="clientPhone">
+                </div>
+                <div class="form-group">
+                    <label for="clientAddress">Endereço</label>
+                    <textarea id="clientAddress" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const clientModal = document.getElementById('clientModal');
+            const addClientBtn = document.getElementById('addClientBtn');
+            const closeModal = document.querySelector('.close');
+            const clientForm = document.getElementById('clientForm');
+            const clientSelect = document.getElementById('client');
+            const getLocationBtn = document.getElementById('getLocation');
+            const locationStatus = document.getElementById('locationStatus');
+            const checkinForm = document.getElementById('checkinForm');
+            
+            // Definir data e hora atuais
+            const now = new Date();
+            document.getElementById('date').valueAsDate = now;
+            document.getElementById('time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            // Abrir modal para adicionar novo cliente
+            addClientBtn.addEventListener('click', function() {
+                clientModal.style.display = 'flex';
+            });
+            
+            // Fechar modal
+            closeModal.addEventListener('click', function() {
+                clientModal.style.display = 'none';
+            });
+            
+            // Fechar modal clicando fora dele
+            window.addEventListener('click', function(event) {
+                if (event.target === clientModal) {
+                    clientModal.style.display = 'none';
+                }
+            });
+            
+            // Salvar novo cliente
+            clientForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const clientName = document.getElementById('clientName').value;
+                const clientEmail = document.getElementById('clientEmail').value;
+                const clientPhone = document.getElementById('clientPhone').value;
+                const clientAddress = document.getElementById('clientAddress').value;
+                
+                // Adicionar novo cliente ao select
+                const newOption = document.createElement('option');
+                const newId = Date.now(); // ID único baseado no timestamp
+                newOption.value = newId;
+                newOption.textContent = clientName;
+                newOption.selected = true;
+                clientSelect.appendChild(newOption);
+                
+                // Aqui você normalmente salvaria em um banco de dados
+                // Por enquanto, vamos armazenar no localStorage
+                const clients = JSON.parse(localStorage.getItem('clients')) || [];
+                clients.push({
+                    id: newId,
+                    name: clientName,
+                    email: clientEmail,
+                    phone: clientPhone,
+                    address: clientAddress
+                });
+                localStorage.setItem('clients', JSON.stringify(clients));
+                
+                // Fechar modal e limpar formulário
+                clientModal.style.display = 'none';
+                clientForm.reset();
+                
+                alert('Cliente adicionado com sucesso!');
+            });
+            
+            // Carregar clientes do localStorage ao iniciar
+            function loadClients() {
+                const clients = JSON.parse(localStorage.getItem('clients')) || [];
+                clients.forEach(client => {
+                    const option = document.createElement('option');
+                    option.value = client.id;
+                    option.textContent = client.name;
+                    clientSelect.appendChild(option);
+                });
+            }
+            
+            // Capturar localização - CORREÇÃO DO PROBLEMA
+            getLocationBtn.addEventListener('click', function() {
+                locationStatus.textContent = "Obtendo localização...";
+                locationStatus.className = "location-status info";
+                
+                if (!navigator.geolocation) {
+                    locationStatus.textContent = "Geolocalização não é suportada pelo seu navegador";
+                    locationStatus.className = "location-status error";
+                    return;
+                }
+                
+                function success(position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    
+                    document.getElementById('latitude').value = latitude;
+                    document.getElementById('longitude').value = longitude;
+                    
+                    locationStatus.innerHTML = `
+                        <strong>Localização capturada com sucesso!</strong><br>
+                        Latitude: ${latitude.toFixed(6)}<br>
+                        Longitude: ${longitude.toFixed(6)}<br>
+                        Precisão: ±${accuracy.toFixed(2)} metros
+                    `;
+                    locationStatus.className = "location-status success";
+                }
+                
+                function error(err) {
+                    let errorMessage;
+                    
+                    switch(err.code) {
+                        case err.PERMISSION_DENIED:
+                            errorMessage = "Permissão para acesso à localização negada. Por favor, permita o acesso à localização nas configurações do seu navegador.";
+                            break;
+                        case err.POSITION_UNAVAILABLE:
+                            errorMessage = "Informações de localização não disponíveis. Verifique se o GPS está ativado.";
+                            break;
+                        case err.TIMEOUT:
+                            errorMessage = "Tempo de solicitação de localização esgotado. Tente novamente.";
+                            break;
+                        default:
+                            errorMessage = "Erro desconhecido ao obter localização.";
+                    }
+                    
+                    locationStatus.textContent = errorMessage;
+                    locationStatus.className = "location-status error";
+                }
+                
+                // Opções para a geolocalização
+                const options = {
+                    enableHighAccuracy: true,  // Tenta usar GPS para maior precisão
+                    timeout: 10000,           // Tempo máximo de espera (10 segundos)
+                    maximumAge: 0             // Não usar posição em cache
+                };
+                
+                navigator.geolocation.getCurrentPosition(success, error, options);
+            });
+            
+            // Enviar formulário de check-in
+            checkinForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Validar localização
+                if (!document.getElementById('latitude').value) {
+                    alert('Por favor, capture sua localização antes de registrar o check-in.');
+                    return;
+                }
+                
+                // Coletar dados do formulário
+                const formData = {
+                    client: document.getElementById('client').options[document.getElementById('client').selectedIndex].text,
+                    date: document.getElementById('date').value,
+                    time: document.getElementById('time').value,
+                    purpose: document.getElementById('purpose').value,
+                    observations: document.getElementById('observations').value,
+                    latitude: document.getElementById('latitude').value,
+                    longitude: document.getElementById('longitude').value,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Salvar no localStorage (em um caso real, enviaria para um servidor)
+                const visits = JSON.parse(localStorage.getItem('visits')) || [];
+                visits.push(formData);
+                localStorage.setItem('visits', JSON.stringify(visits));
+                
+                alert('Check-in registrado com sucesso!');
+                
+                // Limpar formulário
+                checkinForm.reset();
+                
+                // Redefinir data e hora atuais
+                const now = new Date();
+                document.getElementById('date').valueAsDate = now;
+                document.getElementById('time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                locationStatus.textContent = 'Localização não capturada';
+                locationStatus.className = "location-status info";
+            });
+            
+            // Carregar clientes ao iniciar a página
+            loadClients();
+        });
+    </script>
+</body>
+</html>
